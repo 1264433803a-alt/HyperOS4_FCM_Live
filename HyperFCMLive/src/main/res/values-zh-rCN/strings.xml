@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">修复澎湃系统谷歌推送重连 (HyperOS 4)</string>
+    <string name="xposed_description">独立修复 HyperOS 4 下的 Google FCM 推送重连与应用唤醒问题。支持白名单、全局放行和仅 GMS 保活三种模式，内置运行诊断，无需其他推送修复模块。</string>
+</resources>

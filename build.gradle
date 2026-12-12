@@ -1,0 +1,12 @@
+plugins {
+    id 'com.android.application' version '9.2.1' apply false
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
+}
+tasks.named("updateDaemonJvm") {
+    languageVersion = JavaLanguageVersion.of(21)
+    vendor = JvmVendorSpec.ADOPTIUM
+}
+ext.commitCount = 164

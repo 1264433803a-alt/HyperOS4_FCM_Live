@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fix HyperOS FCM Reconnection (HyperOS 4)</string>
+    <string name="xposed_description">Restores Google FCM reconnection and app wake-ups on HyperOS 4. Choose allowlist, global delivery, or GMS keep-alive only. Includes runtime diagnostics and works without other push modules.</string>
+</resources>
