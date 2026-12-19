@@ -2,6 +2,8 @@
 
 **简体中文** · [English](README.en.md) · [下载 APK 和对应源码](https://github.com/1264433803a-alt/HyperOS4_FCM_Live/releases/tag/v1.6.4) · [上游来源与修改记录](NOTICE.md)
 
+[v1.6.4 内存优化更新日志](CHANGELOG.md)
+
 面向国行小米 HyperOS 4 的独立 LSPosed 模块。它处理推送的两个环节：让 Google Play 服务（GMS）在待机时更容易保持或恢复 FCM 连接，让你选中的应用有机会在收到推送时从后台启动。适用于锁屏后消息延迟、解锁才集中到达，以及 GMS 已连接但应用未被唤醒等情况。
 
 **建议从白名单开始。** 如果只想改善 Google 连接，选「仅保活」。若想检查某个应用是否漏选，可短暂切换到「全局放行」做对照。模块无法提供 Google 网络访问，也不处理小米推送、其他厂商通道或应用自建连接。

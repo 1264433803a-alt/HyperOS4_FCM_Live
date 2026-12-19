@@ -85,7 +85,7 @@ public class SettingsActivity extends Activity {
     private CheckBox diagnostics;
     private String framework;
     private boolean disconnected;
-    private final android.util.LruCache<String, Drawable> icons = new android.util.LruCache<>(64);
+    private final android.util.LruCache<String, Drawable> icons = new android.util.LruCache<>(24);
     private final java.util.concurrent.ExecutorService loader = Executors.newSingleThreadExecutor();
 
     private int color(int light, int night) { return dark ? night : light; }
@@ -262,6 +262,7 @@ public class SettingsActivity extends Activity {
     }
 
     @Override protected void onDestroy(){
+        labels.shutdownNow();
         loader.shutdownNow();
         super.onDestroy();
     }
@@ -498,26 +499,58 @@ public class SettingsActivity extends Activity {
         });
     }
 
+    // Only resolve labels for packages visible under the current system-app filter.
+    // ApplicationInfo.loadLabel can map an entire APK resource table into our process.
+    private final List<ApplicationInfo> pendingApps = new ArrayList<>();
+    private final java.util.concurrent.ExecutorService labels = Executors.newSingleThreadExecutor();
+
     private void loadInstalledAppsAsync() {
-        new Thread(() -> {
+        labels.execute(() -> {
+            List<ApplicationInfo> apps = getPackageManager().getInstalledApplications(0);
+            runOnUiThread(() -> {
+                if (labels.isShutdown()) return;
+                pendingApps.addAll(apps);
+                resolveVisibleLabels();
+            });
+        });
+    }
+
+    private void resolveVisibleLabels() {
+        if (pendingApps.isEmpty() || labels.isShutdown()) return;
+        boolean includeSystem = showSystemCheck.isChecked();
+        List<ApplicationInfo> batch = new ArrayList<>();
+        for (ApplicationInfo ai : pendingApps) {
+            if (includeSystem || (ai.flags & ApplicationInfo.FLAG_SYSTEM) == 0
+                    || selectedPackages.contains(ai.packageName)) batch.add(ai);
+        }
+        if (batch.isEmpty()) return;
+        pendingApps.removeAll(batch);
+        labels.execute(() -> {
             PackageManager pm = getPackageManager();
-            List<ApplicationInfo> apps = pm.getInstalledApplications(0);
-            List<AppEntry> loaded = new ArrayList<>(apps.size());
-            for (ApplicationInfo ai : apps) {
-                CharSequence labelCs = ai.loadLabel(pm);
-                String label = labelCs != null ? labelCs.toString() : ai.packageName;
-                boolean isSys = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
-                loaded.add(new AppEntry(ai.packageName, label, isSys));
+            List<AppEntry> loaded = new ArrayList<>(batch.size());
+            int mapped = 0;
+            for (ApplicationInfo ai : batch) {
+                if (labels.isShutdown()) return;
+                CharSequence name = ai.loadLabel(pm);
+                loaded.add(new AppEntry(ai.packageName, name == null ? ai.packageName : name.toString(),
+                        (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0));
+                // ART sees very little Java allocation for these file-backed mappings.
+                // Give weakly held resources a chance to close between large batches.
+                if (ai.nonLocalizedLabel == null && ai.labelRes != 0 && ++mapped == 48) {
+                    Runtime.getRuntime().gc();
+                    mapped = 0;
+                }
             }
             runOnUiThread(() -> {
-                allApps.clear();
+                if (labels.isShutdown()) return;
                 allApps.addAll(loaded);
                 applyFilter();
             });
-        }).start();
+        });
     }
 
     private void applyFilter() {
+        resolveVisibleLabels();
         String query = searchInput.getText().toString().trim().toLowerCase(Locale.ROOT);
         boolean includeSys = showSystemCheck.isChecked();
         filteredApps.clear();

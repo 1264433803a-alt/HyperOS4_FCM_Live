@@ -2,6 +2,8 @@
 
 [简体中文](README.md) · **English** · [APK and corresponding source](https://github.com/1264433803a-alt/HyperOS4_FCM_Live/releases/tag/v1.6.4) · [Attribution and changes](NOTICE.md)
 
+[v1.6.4 memory update changelog](CHANGELOG.md)
+
 An independently maintained LSPosed module for Chinese HyperOS 4 ROMs. It helps Google Play services (GMS) maintain or restore the Firebase Cloud Messaging (FCM) connection during standby. It also lets selected apps wake up to process incoming messages. These address two different symptoms: messages arriving together after unlock, and an app staying asleep even when GMS is connected.
 
 **Start with Allowlist.** Choose GMS only to leave third-party wake-ups to the OS. Try Global briefly to check whether a missing allowlist entry explains a delay. You still need working access to Google. Xiaomi Push, other vendor services and apps' own connections are outside the module's scope.
